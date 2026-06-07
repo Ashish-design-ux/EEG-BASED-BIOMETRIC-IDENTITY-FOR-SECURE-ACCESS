@@ -1,0 +1,27 @@
+Accuracy: 0.7273
+              precision    recall  f1-score   support
+
+  eyesclose1       1.00      0.29      0.44         7
+ eyesclose10       0.88      0.88      0.88         8
+  eyesclose2       1.00      0.80      0.89        10
+  eyesclose3       0.80      0.80      0.80         5
+  eyesclose4       0.75      1.00      0.86         3
+  eyesclose5       0.38      1.00      0.55         3
+  eyesclose6       1.00      0.50      0.67        10
+  eyesclose7       0.20      0.33      0.25         3
+  eyesclose8       1.00      0.71      0.83         7
+  eyesclose9       0.67      0.57      0.62         7
+     normal1       0.91      0.83      0.87        12
+    normal10       0.62      1.00      0.77         5
+     normal2       1.00      0.60      0.75        10
+     normal3       0.71      0.96      0.82        28
+     normal4       0.91      1.00      0.95        10
+     normal5       0.83      0.56      0.67         9
+     normal6       0.43      0.50      0.46         6
+     normal7       0.44      0.50      0.47         8
+     normal8       0.62      0.83      0.71         6
+     normal9       0.60      0.38      0.46         8
+
+    accuracy                           0.73       165
+   macro avg       0.74      0.70      0.69       165
+weighted avg       0.78      0.73      0.72       165
