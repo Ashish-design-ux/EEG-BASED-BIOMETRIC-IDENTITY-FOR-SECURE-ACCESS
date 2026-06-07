@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>EEG Authentication System</title>
+
+    <!-- External CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <div class="container">
+        <h1>EEG Authentication</h1>
+        <p>Select a raw EEG CSV file to authenticate.</p>
+
+        <form id="uploadForm">
+            <input type="file" id="fileInput" name="file" accept=".csv" required>
+            <br><br>
+            <button type="submit">Upload & Authenticate</button>
+        </form>
+
+        <!-- Result -->
+        <div id="result" class="result"></div>
+
+        <!-- 📊 Graph -->
+        <div id="chartBox" style="display:none; margin-top:30px;">
+            <h3>📊 EEG Feature Comparison</h3>
+            <canvas id="eegChart"></canvas>
+        </div>
+    </div>
+
+    <!-- ✅ LOCAL Chart.js -->
+    <script src="{{ url_for('static', filename='js/chart.min.js') }}"></script>
+
+    <!-- App logic -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

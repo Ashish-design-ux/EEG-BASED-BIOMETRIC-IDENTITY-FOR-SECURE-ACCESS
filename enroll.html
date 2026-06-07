@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Enroll New EEG User</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 40px;
+            background: #f2f2f2;
+        }
+
+        .container {
+            background: #fff;
+            padding: 30px;
+            max-width: 500px;
+            margin: auto;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        label {
+            font-weight: bold;
+            margin-top: 15px;
+            display: block;
+        }
+
+        input[type="file"], input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            margin-top: 6px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            margin-top: 20px;
+            background: #27ae60;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #1e8449;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+            font-size: 16px;
+        }
+
+        .success {
+             background: #e8f8f0; color: #27ae60; border: 1px solid #2ecc71; }
+        .fail    { background: #fdecea; color: #c0392b; border: 1px solid #e74c3c; }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+            color: #3498db;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Enroll New User</h1>
+
+        <form id="enrollForm">
+            <label>User Label (Username)</label>
+            <input type="text" id="label" name="label" placeholder="Enter user name" required>
+
+            <label>Upload EEG CSV File</label>
+            <input type="file" id="fileInput" name="file" accept=".csv" required>
+
+            <label>
+                <input type="checkbox" id="store_hash"> Store File Hash (optional)
+            </label>
+
+            <button type="submit">Enroll User</button>
+        </form>
+
+        <div id="result" class="result"></div>
+
+        <a href="/">⬅ Back to Authentication</a>
+        <a href="/dashboard" style="margin-left:20px;">📊 View Dashboard</a>
+    </div>
+
+    <script>
+        const form = document.getElementById("enrollForm");
+        const resultDiv = document.getElementById("result");
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const file = document.getElementById("fileInput").files[0];
+            const label = document.getElementById("label").value.trim();
+            const hashFlag = document.getElementById("store_hash").checked;
+
+            if (!label) {
+                show("Please enter a label.", "fail");
+                return;
+            }
+
+            const fd = new FormData();
+            fd.append("file", file);
+            fd.append("label", label);
+            fd.append("store_hash", hashFlag ? "on" : "off");
+
+            show("⏳ Enrolling user...", "info");
+
+            try {
+                const res = await fetch("/enroll", { method: "POST", body: fd });
+                const data = await res.json();
+
+                if (data.status === "success") {
+                    show("✅ " + data.message, "success");
+                } else {
+                    show("❌ " + data.message, "fail");
+                }
+            } catch (e) {
+                show("❌ Error: " + e.message, "fail");
+            }
+        });
+
+        function show(msg, type) {
+            resultDiv.style.display = "block";
+            resultDiv.innerHTML = msg;
+            resultDiv.className = "result " + type;
+        }
+    </script>
+</body>
+</html>

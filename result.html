@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Authentication Result</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 40px;
+            background-color: #f2f2f2;
+        }
+
+        h1, h2 {
+            color: #2c3e50;
+            margin: 0 0 12px 0;
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 28px;
+            border-radius: 12px;
+            max-width: 700px;
+            margin: 40px auto;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .label {
+            min-width: 160px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .value {
+            font-size: 16px;
+            color: #222;
+        }
+
+        .status {
+            font-size: 18px;
+            font-weight: 700;
+            padding: 10px 14px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+
+        .status.success { background-color: #e6f8ee; color: #117a3a; }
+        .status.fail    { background-color: #ffe8e8; color: #a12a2a; }
+        .status.info    { background-color: #eef6ff; color: #0b4f8a; }
+
+        .nav {
+            margin-top: 18px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            background-color: #3498db;
+            color: white;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover { background-color: #2980b9; }
+
+        pre {
+            background: #fafafa;
+            padding: 12px;
+            border-radius: 8px;
+            overflow: auto;
+            max-height: 260px;
+        }
+
+        .muted {
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>EEG Authentication Result</h2>
+
+        {# If backend sent a mapping/dict with structured fields, show them nicely #}
+        {% if result is mapping %}
+            {# Determine status class: prefer explicit status or authenticated boolean #}
+            {% set status_value = result.status if result.status is defined and result.status != '' else (('success' if result.authenticated == true else ('fail' if result.authenticated == false else 'info'))) %}
+            {% set status_class = 'info' %}
+            {% if status_value in ['success', 'ok', 'authenticated', 'true'] %}
+                {% set status_class = 'success' %}
+            {% elif status_value in ['fail', 'error', 'false', 'unauthenticated'] %}
+                {% set status_class = 'fail' %}
+            {% else %}
+                {% set status_class = 'info' %}
+            {% endif %}
+
+            <div style="margin-bottom:16px;">
+                <span class="status {{ status_class }}">
+                    {{ result.message if result.message is defined and result.message != '' else ( 'Authenticated' if result.authenticated == true else ( 'Authentication failed' if result.authenticated == false else 'Result' ) ) }}
+                </span>
+            </div>
+
+            <div class="row">
+                <div class="label">Predicted label</div>
+                <div class="value">{{ result.predicted_label if result.predicted_label is defined else (result.label if result.label is defined else '—') }}</div>
+            </div>
+
+            <div class="row">
+                <div class="label">Score (probability)</div>
+                <div class="value">
+                    {% if result.probability is defined %}
+                        {{ '%.3f'|format(result.probability) }}
+                    {% elif result.similarity is defined %}
+                        {{ '%.3f'|format(result.similarity) }}
+                    {% elif result.prob is defined %}
+                        {{ '%.3f'|format(result.prob) }}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="label">Details</div>
+                <div class="value muted">
+                    {% if result.filename is defined %}
+                        File: {{ result.filename }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </div>
+            </div>
+
+            {# Show raw payload for debugging/inspection #}
+            <div style="margin-top:14px;">
+                <div class="label" style="display:block; margin-bottom:6px; font-weight:700; color:#444;">Raw response (for debugging)</div>
+                <pre>{{ result | tojson(indent=2) }}</pre>
+            </div>
+
+        {% else %}
+            {# result isn't a mapping — show string / fallback #}
+            <div style="margin-bottom:14px;">
+                <span class="status info">Result</span>
+            </div>
+
+            <div class="row">
+                <div class="label">Message</div>
+                <div class="value">{{ result }}</div>
+            </div>
+        {% endif %}
+
+        <div class="nav">
+            <a class="btn" href="{{ url_for('index') }}">← Back to Upload</a>
+            <a class="btn" href="#" onclick="window.location.reload(); return false;">Refresh</a>
+        </div>
+    </div>
+</body>
+</html>
